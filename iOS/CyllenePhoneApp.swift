@@ -81,6 +81,22 @@ let qaScreen: String = {
     #endif
 }()
 
+/// Debug-only screenshot switches: HERMES_STATUS_FROM=review scrolls Status to that group; HERMES_HIDE_SALES=1 drops the sales row.
+let qaStatusFrom: String = {
+    #if DEBUG
+    return ProcessInfo.processInfo.environment["HERMES_STATUS_FROM"] ?? ""
+    #else
+    return ""
+    #endif
+}()
+let qaHideSales: Bool = {
+    #if DEBUG
+    return ProcessInfo.processInfo.environment["HERMES_HIDE_SALES"] != nil
+    #else
+    return false
+    #endif
+}()
+
 struct PhoneRoot: View {
     @State private var key = qaScreen == "onboarding" ? nil : KeyStore.load()
     @State private var fleet: Fleet?

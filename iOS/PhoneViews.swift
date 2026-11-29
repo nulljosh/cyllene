@@ -157,6 +157,7 @@ struct StatusView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 ForEach(Group.allCases, id: \.self) { g in
                     let apps = fleet.apps.filter { Self.group($0) == g }
@@ -166,8 +167,14 @@ struct StatusView: View {
                         } header: {
                             Text("\(g.rawValue.uppercased())  \(apps.count)").font(Theme.display(17, medium: true)).tracking(1.2).foregroundStyle(Theme.muted)
                         }
+                        .id(g)
                     }
                 }
+            }
+            // QA: HERMES_STATUS_FROM=review opens Status scrolled to that group (debug builds only).
+            .onChange(of: fleet.loading) {
+                if !fleet.loading, let g = Group.allCases.first(where: { String(describing: $0) == qaStatusFrom }) { Task { for ms in [300, 1000] { try? await Task.sleep(for: .milliseconds(ms)); proxy.scrollTo(g, anchor: .top) } } }
+            }
             }
             .overlay { if fleet.loading && fleet.apps.allSatisfy({ $0.versions.isEmpty }) { ProgressView() } }
             .scrollContentBackground(.hidden)
@@ -308,7 +315,7 @@ struct AppDetail: View {
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            Section { SalesGlance(client: client, app: app.id) }.listRowBackground(Theme.surface)
+            if !qaHideSales { Section { SalesGlance(client: client, app: app.id) }.listRowBackground(Theme.surface) }
             if let error { Text(error).foregroundStyle(Theme.bad) }
             Section {
                 switch tab {
