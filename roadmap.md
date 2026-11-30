@@ -37,3 +37,6 @@
   - Any way we can improve UI/UX?
   - App is too blue lmfao
   - Should just be Liquid Glass .
+
+## Ingested 2026-11-29
+- [ ] Landing page refresh: no Greek gods, only app screenshots; refresh screenshots too
