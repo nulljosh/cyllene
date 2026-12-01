@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 IDENTITY="Developer ID Application: Joshua Trommel (QMM486NPYC)"
 TEAM=QMM486NPYC
-VERSION=$(grep MARKETING_VERSION project.yml | awk '{print $2}')
+VERSION=$(grep -m1 MARKETING_VERSION project.yml | awk '{print $2}')
 export ASC_BYPASS_KEYCHAIN=1
 
 rm -rf dist && mkdir -p dist
