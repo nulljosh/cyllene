@@ -40,3 +40,6 @@
 
 ## Ingested 2026-11-29
 - [ ] Landing page refresh: no Greek gods, only app screenshots; refresh screenshots too
+
+## Ingested 2026-12-13
+- [ ] (Note "Cyllene") GitHub tests: run the tests in GitHub Actions.
