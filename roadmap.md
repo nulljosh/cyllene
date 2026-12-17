@@ -43,3 +43,6 @@
 
 ## Ingested 2026-12-13
 - [ ] (Note "Cyllene") GitHub tests: run the tests in GitHub Actions.
+
+## Ingested 2026-12-17
+- [ ] (Note "Cyllene") Needs macOS on the App Store.
