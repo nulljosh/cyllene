@@ -6,4 +6,4 @@ Nothing leaves your Mac except what `asc` sends to Apple, and what the app list 
 
 Read-only mode is on by default and makes `asc` refuse every write before it is sent. The MCP server is read-only unless you set `HERMES_ALLOW_WRITES=1`.
 
-Found a problem? Email trommatic@icloud.com with the subject "Cyllene security". Please do not open a public issue for it.
+Found a problem? Email info@jaybulb.com with the subject "Cyllene security". Please do not open a public issue for it.

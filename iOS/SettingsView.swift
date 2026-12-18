@@ -5,6 +5,7 @@ struct SettingsView: View {
     let fleet: Fleet
     var onSwitch: (ASCKey) -> Void
     var onDisconnect: () -> Void
+    @ObservedObject private var pro = ProStore.shared
     @State private var adding = false
     @AppStorage("onboarded") private var onboarded = true
     @AppStorage("signature") private var signature = ""
@@ -19,6 +20,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section { ProRow() } header: { Text("Cyllene Pro") } footer: { ProFooter() }
                 Section {
                     LabeledContent("Key ID", value: masked(fleet.client.key.keyID))
                     LabeledContent("Issuer", value: masked(fleet.client.key.issuerID))
@@ -35,7 +37,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    Button("Add account") { adding = true }
+                    Button("Add account") { if pro.isPro { adding = true } else { pro.showingPlans = true } }
                 } header: { Text("Accounts") } footer: { Text("Each App Store Connect team needs its own key. Tap one to switch.") }
                 Section {
                     LabeledContent("Vendor number") { TextField("Not set", text: $vendor).keyboardType(.numberPad).multilineTextAlignment(.trailing) }
@@ -51,6 +53,7 @@ struct SettingsView: View {
                     Toggle("Review notifications", isOn: $notifyReview)
                         .onChange(of: notifyReview) { _, on in
                             guard on else { return }
+                            guard pro.isPro else { notifyReview = false; pro.showingPlans = true; return }
                             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
                                 DispatchQueue.main.async { if ok { ReviewWatch.schedule() } else { notifyReview = false } }
                             }
@@ -62,7 +65,7 @@ struct SettingsView: View {
                 Section { SetupFileButtons() } header: { Text("Settings File") } footer: { Text("One file with your appearance, notifications, signatures and starred apps. Keys are never in it.") }
                 Section {
                     Link("Docs", destination: URL(string: "https://cyllene.jaybulb.com/docs")!)
-                    Link("Send feedback", destination: URL(string: "mailto:trommatic@icloud.com?subject=Cyllene%20iOS")!)
+                    Link("Send feedback", destination: URL(string: "mailto:info@jaybulb.com?subject=Cyllene%20iOS")!)
                     Link("Source on GitHub", destination: URL(string: "https://github.com/nulljosh/cyllene")!)
                     Link("Privacy", destination: URL(string: "https://cyllene.jaybulb.com/privacy")!)
                 }

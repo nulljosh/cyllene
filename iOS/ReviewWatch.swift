@@ -24,7 +24,7 @@ enum ReviewWatch {
     static func check(_ apps: [PhoneApp]) {
         let now = snapshot(apps), d = UserDefaults.standard
         defer { d.set(now, forKey: "lastStates") }
-        guard d.bool(forKey: "notifyReview"), let old = d.dictionary(forKey: "lastStates") as? [String: String] else { return }
+        guard d.bool(forKey: "notifyReview"), ProStore.lastKnown, let old = d.dictionary(forKey: "lastStates") as? [String: String] else { return }
         for c in changes(from: old, to: now) {
             let parts = c.key.split(separator: "|").map(String.init)
             let n = UNMutableNotificationContent()
@@ -35,7 +35,7 @@ enum ReviewWatch {
     }
 
     static func schedule() {
-        guard UserDefaults.standard.bool(forKey: "notifyReview") else { return }
+        guard UserDefaults.standard.bool(forKey: "notifyReview"), ProStore.lastKnown else { return }
         let r = BGAppRefreshTaskRequest(identifier: task)
         r.earliestBeginDate = Date(timeIntervalSinceNow: 900)
         try? BGTaskScheduler.shared.submit(r)
