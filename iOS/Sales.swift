@@ -95,7 +95,9 @@ struct SalesGlance: View {
         var reports: [Int: String] = [:], failure: Error?
         await withTaskGroup(of: (Int, Result<String, Error>).self) { g in
             for n in 1...30 {
-                g.addTask { (n, await Result { try await client.salesDay(vendor: vendor, Self.day(ago: n), final: n > 3) }) }
+                g.addTask {
+                    do { return (n, .success(try await client.salesDay(vendor: vendor, Self.day(ago: n), final: n > 3))) } catch { return (n, .failure(error)) }
+                }
             }
             for await (n, r) in g {
                 switch r { case .success(let s): reports[n] = s; case .failure(let e): failure = failure ?? e }
