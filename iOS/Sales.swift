@@ -28,6 +28,7 @@ extension ASCClient {
 struct SalesGlance: View {
     let client: ASCClient
     let app: String
+    @ObservedObject private var pro = ProStore.shared
     @AppStorage("vendorNumber") private var vendor = ""
     @State private var days: [Day] = []
     @State private var total = Sales.Totals()
@@ -50,7 +51,12 @@ struct SalesGlance: View {
 
     var body: some View {
         Group {
-            if vendor.isEmpty {
+            if !pro.isPro {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("30 days of downloads and proceeds are part of Cyllene Pro.").font(Theme.font(13)).foregroundStyle(Theme.muted)
+                    ProRow()
+                }
+            } else if vendor.isEmpty {
                 Text("Add your vendor number in Settings to see sales here.").font(Theme.font(13)).foregroundStyle(Theme.muted)
             } else if let note, days.isEmpty {
                 Text(note).font(Theme.font(13)).foregroundStyle(Theme.muted)
@@ -76,10 +82,10 @@ struct SalesGlance: View {
                 }
             }
         }
-        .task(id: vendor) {
+        .task(id: "\(vendor) \(pro.isPro)") {
             // QA: HERMES_VENDOR=<number> fills the vendor number on launch.
             if vendor.isEmpty, let v = ProcessInfo.processInfo.environment["HERMES_VENDOR"] { vendor = v; return }
-            guard !vendor.isEmpty else { return }
+            guard pro.isPro, !vendor.isEmpty else { return }
             await load()
         }
     }

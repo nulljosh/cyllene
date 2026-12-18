@@ -12,6 +12,9 @@ Native SwiftUI Mac app for App Store Connect. A feature-for-feature match for He
 - Store names lag renames (Thinkpond is Melete, Sidewise became Bugle, Danae was a probe leftover on Atlin). Check the listing name before replying.
 - Mutations go through `asc` with --dry-run first, and never against live apps without Joshua's yes.
 
+## Cyllene Pro (iPhone, from 11.1.0)
+`iOS/AppPro.swift` is the same file in every app; `iOS/CyllenePro.swift` has this app's words. Pro: the sales glance, review notifications, a second account. Keep `ProUITests/Cyllene.storekit` the same as App Store Connect. `HERMES_DEMO=1` opens a debug build without a key. Money: `MONEY.md`.
+
 ## The loop
 
 The loop works through the open rows of `docs/roadmap.md`. Current state and the next items are in `docs/LOOP-HANDOFF.md`. Read it before any loop iteration.

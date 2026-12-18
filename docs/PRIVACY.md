@@ -1,6 +1,6 @@
 # Privacy
 
-*Last updated October 20, 2026.*
+*Last updated December 18, 2026.*
 
 Cyllene collects nothing. There is no Cyllene account, no Cyllene server and no analytics in the Mac app, the iPhone app or the MCP server.
 
@@ -11,6 +11,10 @@ Your API key stays on your devices. On the Mac, the `asc` tool keeps it. On iPho
 ## Who Cyllene talks to
 
 Only Apple: `api.appstoreconnect.apple.com` for your apps, and Apple's own servers for app icons and store pages. Links to GitHub, the docs or email open in your browser or mail app.
+
+## Cyllene Pro
+
+Cyllene Pro on iPhone is bought through the App Store. Apple takes the payment; I never see your card, name or address. The app asks Apple on your device whether Pro is active and sends that answer nowhere.
 
 ## The website
 
@@ -26,4 +30,4 @@ If this ever changes, this page changes first, with a new date at the top.
 
 ## Contact
 
-Joshua Trommel, [trommatic@icloud.com](mailto:trommatic@icloud.com).
+Joshua Trommel, [info@jaybulb.com](mailto:info@jaybulb.com).

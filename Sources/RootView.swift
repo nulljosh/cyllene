@@ -60,7 +60,7 @@ struct Sidebar: View {
                 .foregroundStyle(Theme.muted)
             Spacer()
             HStack {
-                Link("Send Feedback", destination: URL(string: "mailto:trommatic@icloud.com?subject=Cyllene")!)
+                Link("Send Feedback", destination: URL(string: "mailto:info@jaybulb.com?subject=Cyllene")!)
                     .foregroundStyle(Theme.accent)
                 Spacer()
                 AccountMenu()

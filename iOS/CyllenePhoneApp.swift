@@ -22,6 +22,10 @@ enum KeyStore {
                                               kSecAttrAccount as String: "key", kSecAttrSynchronizable as String: kCFBooleanTrue!]
 
     static func load() -> ASCKey? {
+        #if DEBUG
+        // QA: HERMES_DEMO=1 opens the app on a made-up key, so Settings can be tested without an account.
+        if ProcessInfo.processInfo.environment["HERMES_DEMO"] != nil { return ASCKey(keyID: "DEMOKEY000", issuerID: "demo", pem: "") }
+        #endif
         var q = base; q[kSecReturnData as String] = true
         var out: AnyObject?
         guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
@@ -139,6 +143,7 @@ struct MainTabs: View {
     let fleet: Fleet
     var onSwitch: (ASCKey) -> Void
     var onDisconnect: () -> Void
+    @ObservedObject private var pro = ProStore.shared
     @State private var tab = qaScreen == "status" ? 1 : qaScreen == "settings" ? 2 : 0
 
     var body: some View {
@@ -147,6 +152,7 @@ struct MainTabs: View {
             StatusView(fleet: fleet).tabItem { Label("Status", systemImage: "circle.dotted.circle") }.tag(1)
             SettingsView(fleet: fleet, onSwitch: onSwitch, onDisconnect: onDisconnect).tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
         }
+        .sheet(isPresented: $pro.showingPlans) { ProPlansView().tint(Theme.accent) }
         .task { if fleet.apps.isEmpty { await fleet.load() } }
     }
 }
