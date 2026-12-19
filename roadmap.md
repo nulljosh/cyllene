@@ -17,7 +17,6 @@
 
 ## Ingested 2026-11-18
 - [ ] Did we fix this yet? Sign-in should just ask for Sign in with Apple, not for Key ID / Issuer ID / .p8 import (notes/attachments/2026-11-18/22243-1.png).
-- [ ] Love the splash screen animation. Any way we can improve it?
 
 ## Ingested 2026-11-23
 
