@@ -18,9 +18,6 @@
 ## Ingested 2026-11-18
 - [ ] Did we fix this yet? Sign-in should just ask for Sign in with Apple, not for Key ID / Issuer ID / .p8 import (notes/attachments/2026-11-18/22243-1.png).
 - [ ] Love the splash screen animation. Any way we can improve it?
-- [ ] GitHub README is way too wordy and spammy.
-- [ ] Landing page should show screenshots with scan-like effects instead of Greek gods.
-- [ ] Footer needs a scrolling animation.
 
 ## Ingested 2026-11-23
 
@@ -39,7 +36,7 @@
   - Should just be Liquid Glass .
 
 ## Ingested 2026-11-29
-- [ ] Landing page refresh: no Greek gods, only app screenshots; refresh screenshots too
+- [ ] Landing page: take new app screenshots. The statues are gone; the screens on the page are from November
 
 ## Ingested 2026-12-13
 - [ ] (Note "Cyllene") GitHub tests: run the tests in GitHub Actions.
