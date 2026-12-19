@@ -16,8 +16,8 @@ struct Orbit: GeometryEffect {
     }
 }
 
-/// Launch: the wing flips in, Cyllene's six things burst out of it and orbit, the name drops in letter by letter,
-/// then everything is pulled back into the wing and lifts away.
+/// Launch: the wing flips in, Cyllene's six things burst out of it and orbit while a ring runs out through the halftone,
+/// the name drops in letter by letter, then everything is pulled back into the wing and lifts away. A tap skips it.
 struct SplashView: View {
     var done: () -> Void
     @Environment(\.accessibilityReduceMotion) private var still
@@ -27,10 +27,17 @@ struct SplashView: View {
     @State private var letters = 0
     @State private var gather = false
     @State private var leave = false
+    @State private var ripple = 0.0
+    @State private var finished = false
 
     var body: some View {
         ZStack {
             Color("LaunchBackground").ignoresSafeArea()
+            Halftone(seed: spin * 0.5, ripple: ripple, step: 9)
+                .foregroundStyle(Theme.bandArt.opacity(burst ? 0.28 : 0))
+                .animation(.easeOut(duration: 0.6), value: burst)
+                .ignoresSafeArea()
+                .opacity(leave ? 0 : 1)
             ZStack {
                 ForEach(glyphNames.indices, id: \.self) { i in
                     let a = Double(i) / Double(glyphNames.count) * 2 * .pi + spin
@@ -64,12 +71,19 @@ struct SplashView: View {
             .scaleEffect(leave ? 1.7 : 1)
             .opacity(leave ? 0 : 1)
         }
+        .contentShape(Rectangle())
+        .onTapGesture { finish() }
+        .accessibilityAction { finish() }
+        // Felt as well as seen: a light tap as the things burst out, a firmer one as they land back in the wing.
+        .sensoryFeedback(.impact(weight: .light), trigger: burst)
+        .sensoryFeedback(.impact(weight: .medium), trigger: gather)
         .task {
-            if still { try? await Task.sleep(for: .milliseconds(400)); done(); return }
+            if still { try? await Task.sleep(for: .milliseconds(400)); finish(); return }
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) { flip = 360 }
             try? await Task.sleep(for: .milliseconds(250))
             burst = true
             withAnimation(.easeInOut(duration: 2.0)) { spin = .pi * 0.9 }
+            withAnimation(.easeOut(duration: 1.4)) { ripple = 1 }
             try? await Task.sleep(for: .milliseconds(350))
             for i in 1..."CYLLENE".count { letters = i; try? await Task.sleep(for: .milliseconds(70)) }
             try? await Task.sleep(for: .milliseconds(800))
@@ -77,12 +91,19 @@ struct SplashView: View {
             try? await Task.sleep(for: .milliseconds(380))
             withAnimation(.easeIn(duration: 0.3)) { leave = true }
             try? await Task.sleep(for: .milliseconds(300))
-            done()
+            finish()
         }
+    }
+
+    /// Once only, whether the animation ran out or a tap cut it short.
+    private func finish() {
+        guard !finished else { return }
+        finished = true
+        done()
     }
 }
 
-/// Four pages, one real screen each, saying how to use it. The halftone art drifts behind the screen as you swipe.
+/// Four pages, one real screen each, saying how to use it. The halftone drifts behind the screen as you swipe.
 struct OnboardingView: View {
     var finish: () -> Void
     @State private var page: Int? = {
@@ -93,12 +114,12 @@ struct OnboardingView: View {
         #endif
     }()
 
-    struct Page { let art: String, shot: String, title: String, body: String }
+    struct Page { let shot: String, title: String, body: String }
     let pages = [
-        Page(art: "art-prax", shot: "onboard-apps", title: "Every app, one list", body: "Green is live, yellow is waiting on Apple, red needs you. Tap an app to open it."),
-        Page(art: "art-goltzius", shot: "onboard-status", title: "See what needs you", body: "The Status tab sorts your whole account by where each version stands."),
-        Page(art: "art-carceri8", shot: "onboard-detail", title: "Everything about an app", body: "Versions, builds, TestFlight and reviews. Switch between them at the top."),
-        Page(art: "art-ludovisi", shot: "onboard-reviews", title: "Nothing ships without you", body: "Reply to reviews and submit from here. Every change shows what it will do and waits for your yes."),
+        Page(shot: "onboard-apps", title: "Every app, one list", body: "Green is live, yellow is waiting on Apple, red needs you. Tap an app to open it."),
+        Page(shot: "onboard-status", title: "See what needs you", body: "The Status tab sorts your whole account by where each version stands."),
+        Page(shot: "onboard-detail", title: "Everything about an app", body: "Versions, builds, TestFlight and reviews. Switch between them at the top."),
+        Page(shot: "onboard-reviews", title: "Nothing ships without you", body: "Reply to reviews and submit from here. Every change shows what it will do and waits for your yes."),
     ]
 
     var body: some View {
@@ -107,7 +128,7 @@ struct OnboardingView: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(pages.indices, id: \.self) { i in
-                        pageView(pages[i]).containerRelativeFrame([.horizontal, .vertical]).id(i)
+                        pageView(pages[i], seed: Double(i) * 1.3 + 0.6).containerRelativeFrame([.horizontal, .vertical]).id(i)
                     }
                 }
                 .scrollTargetLayout()
@@ -158,14 +179,14 @@ struct OnboardingView: View {
         }
     }
 
-    private func pageView(_ p: Page) -> some View {
+    private func pageView(_ p: Page, seed: Double) -> some View {
         GeometryReader { geo in
             let top: CGFloat = 112   // clears the status bar and Skip
             let shotWidth = min(geo.size.width - 88, 330)
             let shotHeight = max(geo.size.height - top - 290, 180)   // room below for the headline, the text and the button
             VStack(spacing: 12) {
                 ZStack(alignment: .top) {
-                    Image(p.art).resizable().scaledToFill()
+                    Halftone(seed: seed)
                         .foregroundStyle(Theme.bandArt)
                         .opacity(0.5)
                         .frame(width: geo.size.width, height: shotHeight + top + 8)

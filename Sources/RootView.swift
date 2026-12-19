@@ -22,7 +22,8 @@ struct RootView: View {
                 }
             }
             .frame(minWidth: 0, maxWidth: .infinity)
-            .clipped()
+            // Clips the sides only: the top bar's glass runs up under the window buttons.
+            .mask { Rectangle().ignoresSafeArea() }
         }
         .background(Theme.bg)
         .foregroundStyle(Theme.text)
@@ -93,46 +94,13 @@ struct AppList: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Button { Task { await store.load() } } label: { Image(systemName: "arrow.clockwise") }
-                    .buttonStyle(.plain).foregroundStyle(Theme.muted)
-                    .opacity(store.loading ? 0.4 : 1)
-                HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-                    TextField("Search Apps...", text: $query).textFieldStyle(.plain)
-                }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Theme.surface, in: Capsule())
-                // List, grid, Cover Flow, then back to the list.
-                Button { view = ["list": "grid", "grid": "flow"][view] ?? "list" } label: {
-                    Image(systemName: ["list": "square.grid.2x2", "grid": "rectangle.stack", "flow": "list.bullet"][view] ?? "list.bullet")
-                }
-                .buttonStyle(.plain).foregroundStyle(Theme.muted).help(["list": "Fleet grid", "grid": "Cover Flow", "flow": "List"][view] ?? "List")
-                if rejectedCount > 0 {
-                    Button("Resolve All (\(rejectedCount))") { resolveOnly = nil; resolving = true }
-                        .foregroundStyle(Theme.bad)
-                        .modifier(GlassButton())
-                }
-            }
-            .padding(12)
-            .task { agreement = await Agreements.check() }
-            if let agreement {
-                HStack(spacing: 8) {
-                    Image(systemName: "doc.badge.ellipsis").foregroundStyle(Theme.pending)
-                    Text(agreement).font(Theme.font(12, .medium))
-                    Spacer()
-                    Link("Review", destination: URL(string: "https://developer.apple.com/account")!)
-                }
-                .padding(.horizontal, 12).padding(.bottom, 10)
-            }
-            Color.clear.frame(height: 0)
-            .sheet(isPresented: $resolving) { ResolveView(store: store, only: resolveOnly) { resolving = false }.font(Theme.font(13)) }
-            Divider().overlay(Theme.line)
+        Group {
             if let e = store.error {
-                Text(e).foregroundStyle(Theme.bad).padding().textSelection(.enabled)
-                Button("Add Your App Store Connect Key") { addAccount() }
-                Spacer()
+                VStack(spacing: 0) {
+                    Text(e).foregroundStyle(Theme.bad).padding().textSelection(.enabled)
+                    Button("Add Your App Store Connect Key") { addAccount() }
+                    Spacer()
+                }
             } else {
                 if view == "flow" {
                     CoverFlow(apps: shown, store: store, pick: pick)
@@ -156,6 +124,46 @@ struct AppList: View {
                         }
                     }
                 } }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .topBar { bar }
+        .sheet(isPresented: $resolving) { ResolveView(store: store, only: resolveOnly) { resolving = false }.font(Theme.font(13)) }
+        .task { agreement = await Agreements.check() }
+    }
+
+    private var bar: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Button { Task { await store.load() } } label: { Image(systemName: "arrow.clockwise") }
+                    .buttonStyle(.plain).foregroundStyle(Theme.muted)
+                    .opacity(store.loading ? 0.4 : 1)
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
+                    TextField("Search Apps...", text: $query).textFieldStyle(.plain)
+                }
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .modifier(GlassField())
+                // List, grid, Cover Flow, then back to the list.
+                Button { view = ["list": "grid", "grid": "flow"][view] ?? "list" } label: {
+                    Image(systemName: ["list": "square.grid.2x2", "grid": "rectangle.stack", "flow": "list.bullet"][view] ?? "list.bullet")
+                }
+                .buttonStyle(.plain).foregroundStyle(Theme.muted).help(["list": "Fleet grid", "grid": "Cover Flow", "flow": "List"][view] ?? "List")
+                if rejectedCount > 0 {
+                    Button("Resolve All (\(rejectedCount))") { resolveOnly = nil; resolving = true }
+                        .foregroundStyle(Theme.bad)
+                        .modifier(GlassButton())
+                }
+            }
+            .padding(12)
+            if let agreement {
+                HStack(spacing: 8) {
+                    Image(systemName: "doc.badge.ellipsis").foregroundStyle(Theme.pending)
+                    Text(agreement).font(Theme.font(12, .medium))
+                    Spacer()
+                    Link("Review", destination: URL(string: "https://developer.apple.com/account")!)
+                }
+                .padding(.horizontal, 12).padding(.bottom, 10)
             }
         }
     }
@@ -233,6 +241,26 @@ struct AppIcon: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+    }
+}
+
+/// The search field: Liquid Glass on macOS 26, a faint fill before it, so the bar's material shows through.
+struct GlassField: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) { content.glassEffect(.regular, in: Capsule()) } else { content.background(.quaternary.opacity(0.5), in: Capsule()) }
+    }
+}
+
+extension View {
+    /// A bar the page scrolls under. macOS 26 blurs what passes beneath it; older systems get the see-through bar material and a line.
+    @ViewBuilder func topBar(@ViewBuilder _ bar: () -> some View) -> some View {
+        if #available(macOS 26, *) {
+            safeAreaBar(edge: .top, spacing: 0, content: bar)
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) { bar(); Divider().overlay(Theme.line) }.background(.bar)
+            }
+        }
     }
 }
 

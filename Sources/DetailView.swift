@@ -41,6 +41,28 @@ struct DetailView: View {
     }
 
     var body: some View {
+        Group {
+            switch tab {
+            case .status: StatusView(app: app)
+            case .versions: VersionsView(app: app)
+            case .metadata: MetadataView(app: app)
+            case .media: MediaView(app: app)
+            case .builds: BuildsView(app: app)
+            case .testflight: TestFlightView(app: app)
+            case .reviews: ReviewsView(app: app)
+            case .submissions: SubmissionsView(app: app)
+            case .events: EventsView(app: app)
+            case .purchases: PurchasesTab(app: app)
+            case .keywords: KeywordsView(app: app)
+            case .cloud: XcodeCloudView(app: app)
+            case .timeline: TimelineView(app: app)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .topBar { bar }
+    }
+
+    private var bar: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Button(action: back) { Image(systemName: "chevron.left") }
@@ -59,22 +81,6 @@ struct DetailView: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 8)
-            Divider().overlay(Theme.line)
-            switch tab {
-            case .status: StatusView(app: app)
-            case .versions: VersionsView(app: app)
-            case .metadata: MetadataView(app: app)
-            case .media: MediaView(app: app)
-            case .builds: BuildsView(app: app)
-            case .testflight: TestFlightView(app: app)
-            case .reviews: ReviewsView(app: app)
-            case .submissions: SubmissionsView(app: app)
-            case .events: EventsView(app: app)
-            case .purchases: PurchasesTab(app: app)
-            case .keywords: KeywordsView(app: app)
-            case .cloud: XcodeCloudView(app: app)
-            case .timeline: TimelineView(app: app)
-            }
         }
     }
 }
