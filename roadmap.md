@@ -35,3 +35,7 @@
 
 ## Ingested 2026-12-17
 - [ ] (Note "Cyllene") Needs macOS on the App Store.
+
+## Ingested 2026-12-19
+- [ ] (Note "Cyllene") Needs more testing.
+- [ ] (Note "Cyllene") Refresh landing page. Goes with the 2026-11-29 screenshots item.
