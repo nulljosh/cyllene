@@ -128,7 +128,8 @@ struct AppList: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .topBar { bar }
-        .sheet(isPresented: $resolving) { ResolveView(store: store, only: resolveOnly) { resolving = false }.font(Theme.font(13)) }
+        // Captured so the body tracks resolveOnly; read only inside the sheet, the first right-click could open with the old nil and show the picker.
+        .sheet(isPresented: $resolving) { [resolveOnly] in ResolveView(store: store, only: resolveOnly) { resolving = false }.font(Theme.font(13)) }
         .task { agreement = await Agreements.check() }
     }
 
