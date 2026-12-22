@@ -103,7 +103,7 @@ Ideas that Helm does not have: rejection history in one place (shipped 0.9), rel
 
 ## Ingested 2026-10-31
 Joshua: "Needs iOS app" and "Needs these features" (Helm iOS screenshots, notes/attachments/2026-10-31/cyllene-1.png and cyllene-2.png). Free, no Pro paywall (the $1 rule).
-- [ ] Text improvements for store copy, on the device (the Mac Writer)
+- [x] Text improvements for store copy, on the device (the Mac Writer)
 
 ## iPhone gap matrix (Mobbin pass 2026-10-31)
 From the App Store screens of Helm, Apple's App Store Connect, AppFigures and TestFlight. One row per minor version, daily use first.
