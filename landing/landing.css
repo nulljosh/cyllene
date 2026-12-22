@@ -18,8 +18,6 @@ code { font-size: .9em; padding: 2px 6px; border-radius: var(--r-sq); background
 .center { text-align: center; }
 
 h1, h2, h3 { text-wrap: balance; }
-/* the wing, in the accent, over a section title */
-.wing { display: block; width: 56px; height: 56px; margin: 0 auto var(--sp-4); background: var(--accent); -webkit-mask: url(mark.svg) center / contain no-repeat; mask: url(mark.svg) center / contain no-repeat; }
 h1 { font-size: clamp(72px, 12vw, 176px); line-height: .95; font-weight: 700; letter-spacing: -.045em; }
 h2 { font-size: clamp(44px, 6vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.035em; }
 h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
@@ -114,11 +112,6 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 /* Each link is a 44px tap target; the negative margin keeps the 24px line pitch. */
 .foot-cols a { display: flex; align-items: center; min-height: 44px; margin: -10px 0; color: var(--text); text-decoration: none; font-size: 15px; }
 .foot-cols a:hover { color: var(--accent); }
-.word-band { color: var(--accent); position: relative; width: 100vw; margin: var(--sp-6) 0 0 calc(50% - 50vw); height: clamp(120px, 16vw, 220px); overflow: hidden; }
-/* The strip is one full set of glyphs wider than the view, so sliding it by exactly one set loops without a seam. */
-.word-canvas { position: absolute; left: 0; top: 0; height: 100%; display: none; animation: band-slide 60s linear infinite; }
-@keyframes band-slide { to { transform: translate3d(var(--band-set, 0), 0, 0); } }
-.word-band.live .word-canvas { display: block; }
 .legal { margin-top: var(--sp-2); font-size: var(--size-footnote); line-height: 16px; color: var(--sub); text-wrap: balance; }
 
 /* Docs page: a band head with Piranesi's stairs, a sticky contents column, then numbered sections */
@@ -193,6 +186,6 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .prod-art.screen img { border-radius: 16px 16px 0 0; border-width: 4px 4px 0; }
 .prod-art.screen.wide img { border-radius: 8px 8px 0 0; border-width: 1px 1px 0; }
 @keyframes scan { 70%, 100% { background-position: 0 170%, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .screen::after, .word-canvas { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .screen::after { animation: none; } }
 /* Two cards have no screen of their own: a plain glyph cut into scan lines. */
 .glyph::before { -webkit-mask: var(--img) center / 34% no-repeat, var(--scan); -webkit-mask-composite: source-in; mask: var(--img) center / 34% no-repeat, var(--scan); mask-composite: intersect; }
