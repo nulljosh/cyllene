@@ -16,7 +16,10 @@ final class ReviewWalkthrough: XCTestCase {
         let skip = app.buttons["Skip"]
         if skip.waitForExistence(timeout: 4) { skip.tap(); pause(1) }
 
-        // Connect the key.
+        // Connect the key. The first screen is Sign in with Apple, so open the manual form first.
+        let manual = app.buttons["Use an API key instead"]
+        XCTAssertTrue(manual.waitForExistence(timeout: 10))
+        manual.tap()
         let keyField = app.textFields["Key ID"]
         XCTAssertTrue(keyField.waitForExistence(timeout: 10))
         keyField.tap(); keyField.typeText(keyID)
@@ -55,7 +58,7 @@ final class ReviewWalkthrough: XCTestCase {
         app.tabBars.buttons["Settings"].tap(); pause(3)
         app.buttons["Disconnect key"].tap(); pause(1)
         app.buttons["Disconnect"].tap()
-        XCTAssertTrue(app.textFields["Key ID"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Sign in with Apple"].waitForExistence(timeout: 10))
         pause(2)
     }
 
