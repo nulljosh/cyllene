@@ -239,6 +239,15 @@ final class CylleneTests: XCTestCase {
                                                     .init(month: "2026-10", outcome: "live", count: 2)])
     }
 
+    func testIAPPriceFormatsOrHidesMoney() {
+        typealias Money = IAPSummary.Money
+        XCTAssertEqual(IAPSummary.price(Money(amount: "0.99", currency: "USD")), "0.99 USD")
+        XCTAssertEqual(IAPSummary.price(Money(amount: "4", currency: "CAD")), "4.00 CAD")
+        XCTAssertNil(IAPSummary.price(Money(amount: nil, currency: "USD")))
+        XCTAssertNil(IAPSummary.price(Money(amount: "free", currency: "USD")))
+        XCTAssertNil(IAPSummary.price(nil))
+    }
+
     func testSetupFileRoundTripsSettingsAndNeverKeys() {
         let a = UserDefaults(suiteName: "setup-a-\(UUID())")!, b = UserDefaults(suiteName: "setup-b-\(UUID())")!
         a.set("dark", forKey: "appearance"); a.set(true, forKey: "notifyReview"); a.set("Thanks, Josh", forKey: "signature")
