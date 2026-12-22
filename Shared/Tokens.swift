@@ -1,4 +1,4 @@
-#if canImport(AppKit)
+#if os(macOS)  // not canImport(AppKit): that is also true on Mac Catalyst, which has no NSColor
 import AppKit
 #else
 import UIKit
@@ -54,7 +54,7 @@ enum Theme {
 extension Color {
     init(light: UInt32, dark: UInt32) {
         func rgb(_ h: UInt32) -> (CGFloat, CGFloat, CGFloat) { (CGFloat(h >> 16 & 255) / 255, CGFloat(h >> 8 & 255) / 255, CGFloat(h & 255) / 255) }
-        #if canImport(AppKit)
+        #if os(macOS)
         self.init(nsColor: NSColor(name: nil) { a in
             let (r, g, b) = rgb(a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light)
             return NSColor(srgbRed: r, green: g, blue: b, alpha: 1)

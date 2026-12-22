@@ -34,7 +34,7 @@ Downloads and proceeds come from Apple's monthly sales summary, fetched once per
 
 ## Distribution
 
-The Mac app runs other tools (`asc`, `gh`, Ollama), which the Mac App Store sandbox forbids, so it ships outside the store. `scripts/release.sh` signs it with Developer ID and the hardened runtime, wraps it in a disk image, notarizes and staples it, and checks it with Gatekeeper. It is also `brew install nulljosh/tap/cyllene`. The iPhone and iPad app is on the App Store.
+The Mac app runs other tools (`asc`, `gh`, Ollama), which the Mac App Store sandbox forbids, so it ships outside the store. `scripts/release.sh` signs it with Developer ID and the hardened runtime, wraps it in a disk image, notarizes and staples it, and checks it with Gatekeeper. It is also `brew install nulljosh/tap/cyllene`. The iPhone and iPad app is on the App Store. The same target is set up to build for the Mac with Mac Catalyst, sandboxed, for the Mac App Store; that build is not released yet.
 
 ## Limits
 

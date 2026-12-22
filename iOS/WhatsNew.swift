@@ -1,5 +1,7 @@
 import SwiftUI
+#if !targetEnvironment(macCatalyst)
 import Translation
+#endif
 
 struct LocaleText: Decodable {
     let locale: String?
@@ -84,6 +86,7 @@ struct WhatsNewEditor: View {
                     }
                     .pickerStyle(.menu)
                 }
+                #if !targetEnvironment(macCatalyst)
                 if #available(iOS 18, *), locales.count > 1, english != nil {
                     Button(translating ? "Translating…" : "Translate English into every language", systemImage: "translate") { translating = true }
                         .font(Theme.font(14, .semibold)).foregroundStyle(Theme.accent).buttonStyle(.borderless)
@@ -92,6 +95,7 @@ struct WhatsNewEditor: View {
                             drafts[key(field, id)] = field == .keywords ? String(text.prefix(field.limit)) : text
                         } done: { n in note = n })
                 }
+                #endif
                 if let note { Text(note).font(Theme.font(13)).foregroundStyle(Theme.muted) }
                 HStack {
                     Text(field.title).font(Theme.font(13, .semibold)).foregroundStyle(Theme.muted)
@@ -152,6 +156,7 @@ struct WhatsNewEditor: View {
     }
 }
 
+#if !targetEnvironment(macCatalyst)
 /// Translates the English What's New into each listing language with Apple's on-device models, one language at a time.
 /// English variants (en-GB, en-AU) get the English text as is; languages Apple cannot translate are skipped and named.
 @available(iOS 18, *)
@@ -204,3 +209,4 @@ struct TranslateAll: ViewModifier {
 
     static func name(_ id: String) -> String { Locale.current.localizedString(forIdentifier: id) ?? id }
 }
+#endif
